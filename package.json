@@ -7,15 +7,20 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node server.mjs",
-    "test": "node tests/server.test.mjs",
+    "dev:worker": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "test": "node tests/server.test.mjs && node tests/worker.test.mjs",
+    "test:worker": "node tests/worker.test.mjs",
     "test:ui": "node tests/ui.test.mjs",
-    "test:all": "node tests/server.test.mjs && node tests/ui.test.mjs",
+    "test:all": "node tests/server.test.mjs && node tests/worker.test.mjs && node tests/ui.test.mjs",
     "promo:frames": "node promo/render-frames.mjs --fps 30 --out promo-build/frames"
   },
   "devDependencies": {
-    "playwright-core": "^1.66.1"
+    "playwright-core": "^1.66.1",
+    "wrangler": "^4.177.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.19.0"
   }
 }

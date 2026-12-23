@@ -2,19 +2,23 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SLEEP_SYSTEM_PROMPT } from './system-prompt.mjs';
+import {
+  ApiError,
+  BASE_HEADERS,
+  CONTENT_SECURITY_POLICY,
+  MAX_BODY_BYTES,
+  buildChatUpstreamRequest,
+  extractApiKey,
+  parseJsonPayload,
+  upstreamResponseToError,
+  validateChatPayload,
+  verifyKeyWithUpstream,
+} from './api-core.mjs';
 
 const ROOT_DIR = fileURLToPath(new URL('.', import.meta.url));
 const PUBLIC_DIR = join(ROOT_DIR, 'public');
 const PORT = Number.parseInt(process.env.PORT || '4173', 10);
 const HOST = process.env.HOST || '127.0.0.1';
-const UPSTREAM_BASE = (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/+$/, '');
-
-const ALLOWED_MODELS = new Set(['deepseek-flash', 'deepseek-v4-pro']);
-const MAX_BODY_BYTES = 512 * 1024;
-const MAX_MESSAGE_CHARS = 12_000;
-const MAX_CONTEXT_CHARS = 140_000;
-const MAX_CONTEXT_MESSAGES = 60;
 
 const MIME_TYPES = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -31,37 +35,6 @@ const MIME_TYPES = new Map([
   ['.txt', 'text/plain; charset=utf-8'],
   ['.woff2', 'font/woff2'],
 ]);
-
-const BASE_HEADERS = {
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer',
-  'X-Frame-Options': 'DENY',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-  'Cross-Origin-Opener-Policy': 'same-origin',
-  'Cross-Origin-Resource-Policy': 'same-origin',
-};
-
-const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "base-uri 'none'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-].join('; ');
-
-class ApiError extends Error {
-  constructor(status, code, message) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
-    this.code = code;
-  }
-}
 
 function sendJson(res, status, payload, extraHeaders = {}) {
   const body = JSON.stringify(payload);
@@ -98,16 +71,6 @@ function waitForDrainOrClose(res) {
   });
 }
 
-function extractApiKey(req) {
-  const header = req.headers.authorization;
-  if (typeof header !== 'string') return '';
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  if (!match) return '';
-  const key = match[1].trim();
-  // Keys are sent as a Bearer token: reject whitespace, control characters and oversized input.
-  return /^[\x21-\x7E]{10,300}$/.test(key) ? key : '';
-}
-
 async function readJsonBody(req) {
   const contentType = String(req.headers['content-type'] || '').toLowerCase();
   if (!contentType.startsWith('application/json')) {
@@ -125,88 +88,7 @@ async function readJsonBody(req) {
   }
 
   if (chunks.length === 0) return {};
-  try {
-    const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error('not an object');
-    }
-    return parsed;
-  } catch {
-    throw new ApiError(400, 'invalid_json', '请求格式有误，请刷新页面后重试。');
-  }
-}
-
-function validateChatPayload(payload) {
-  const model = payload.model;
-  if (!ALLOWED_MODELS.has(model)) {
-    throw new ApiError(400, 'invalid_model', '所选模型不可用，请刷新页面后重试。');
-  }
-  const thinking = payload.thinking === true;
-  if (!Array.isArray(payload.messages)) {
-    throw new ApiError(400, 'invalid_messages', '消息格式有误，请刷新页面后重试。');
-  }
-
-  let messages = [];
-  for (const item of payload.messages) {
-    if (!item || typeof item !== 'object') continue;
-    if (item.role !== 'user' && item.role !== 'assistant') continue;
-    if (typeof item.content !== 'string') continue;
-    const content = item.content.replace(/\u0000/g, '').trim();
-    if (!content) continue;
-    messages.push({ role: item.role, content: content.slice(0, MAX_MESSAGE_CHARS) });
-  }
-
-  // The browser may only contribute user/assistant turns. The system prompt is always
-  // prepended below, so a client can never replace or remove the sleep-only rules.
-  const firstUser = messages.findIndex((item) => item.role === 'user');
-  if (firstUser === -1) {
-    throw new ApiError(400, 'invalid_messages', '请先输入一条消息。');
-  }
-  messages = messages.slice(firstUser).slice(-MAX_CONTEXT_MESSAGES);
-
-  let totalChars = messages.reduce((total, item) => total + item.content.length, 0);
-  while (totalChars > MAX_CONTEXT_CHARS && messages.length > 1) {
-    const removed = messages.shift();
-    totalChars -= removed.content.length;
-    while (messages.length > 0 && messages[0].role !== 'user') {
-      totalChars -= messages.shift().content.length;
-    }
-  }
-
-  while (messages.length > 0 && messages[0].role !== 'user') messages.shift();
-  if (messages.length === 0 || messages[messages.length - 1].role !== 'user') {
-    throw new ApiError(400, 'invalid_messages', '消息顺序有误，请重新发送一次。');
-  }
-
-  return { model, thinking, messages };
-}
-
-async function mapUpstreamError(response) {
-  let details = null;
-  try {
-    details = await response.json();
-  } catch {
-    // Upstream may return plain text or HTML; never echo it to the browser.
-  }
-  const upstreamCode = details?.error?.code || details?.error?.type || 'unknown';
-  console.warn(`[DeepSleep] upstream returned ${response.status} (${String(upstreamCode).slice(0, 80)})`);
-
-  if (response.status === 401) {
-    return new ApiError(401, 'invalid_api_key', 'API Key 无效或已失效，请检查后重试。');
-  }
-  if (response.status === 402) {
-    return new ApiError(402, 'insufficient_balance', 'DeepSeek 账户余额不足，请充值后再试。');
-  }
-  if (response.status === 429) {
-    return new ApiError(429, 'rate_limited', '请求太频繁了，请稍等片刻再试。');
-  }
-  if (response.status === 400 || response.status === 422) {
-    return new ApiError(400, 'bad_request', '这次请求没有被接受，请调整内容后重试。');
-  }
-  if (response.status === 404) {
-    return new ApiError(502, 'upstream_not_found', 'DeepSeek 接口暂不可用，请稍后重试。');
-  }
-  return new ApiError(502, 'upstream_unavailable', 'DeepSeek 服务暂时不可用，请稍后重试。');
+  return parseJsonPayload(Buffer.concat(chunks).toString('utf8'));
 }
 
 async function handleVerify(req, res) {
@@ -215,7 +97,7 @@ async function handleVerify(req, res) {
     return;
   }
 
-  const key = extractApiKey(req);
+  const key = extractApiKey(req.headers.authorization);
   if (!key) {
     sendApiError(res, 401, 'invalid_api_key_format', '请输入有效的 DeepSeek API Key。');
     return;
@@ -224,26 +106,7 @@ async function handleVerify(req, res) {
   // Consume and validate the small JSON body so malformed cross-origin requests fail early.
   await readJsonBody(req);
 
-  let upstream;
-  try {
-    upstream = await fetch(`${UPSTREAM_BASE}/models`, {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' },
-      signal: AbortSignal.timeout(15_000),
-    });
-  } catch (error) {
-    const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
-    throw new ApiError(
-      timedOut ? 504 : 502,
-      timedOut ? 'upstream_timeout' : 'upstream_unreachable',
-      timedOut ? '连接 DeepSeek 超时了，请检查网络后重试。' : '无法连接 DeepSeek，请检查网络后重试。',
-    );
-  }
-
-  if (!upstream.ok) {
-    throw await mapUpstreamError(upstream);
-  }
-  await upstream.body?.cancel().catch(() => {});
+  await verifyKeyWithUpstream({ apiKey: key, baseUrl: process.env.DEEPSEEK_BASE_URL });
   sendJson(res, 200, { ok: true });
 }
 
@@ -253,23 +116,18 @@ async function handleChat(req, res) {
     return;
   }
 
-  const key = extractApiKey(req);
+  const key = extractApiKey(req.headers.authorization);
   if (!key) {
     sendApiError(res, 401, 'invalid_api_key_format', '请输入有效的 DeepSeek API Key。');
     return;
   }
 
   const payload = await readJsonBody(req);
-  const { model, thinking, messages } = validateChatPayload(payload);
-  const upstreamPayload = {
-    model,
-    messages: [{ role: 'system', content: SLEEP_SYSTEM_PROMPT }, ...messages],
-    thinking: { type: thinking ? 'enabled' : 'disabled' },
-    stream: true,
-    stream_options: { include_usage: true },
-    max_tokens: thinking ? 16_384 : 4_096,
-  };
-  if (thinking) upstreamPayload.reasoning_effort = 'high';
+  const upstreamRequest = buildChatUpstreamRequest({
+    apiKey: key,
+    baseUrl: process.env.DEEPSEEK_BASE_URL,
+    ...validateChatPayload(payload),
+  });
 
   const controller = new AbortController();
   let connectTimedOut = false;
@@ -284,14 +142,8 @@ async function handleChat(req, res) {
 
   let upstream;
   try {
-    upstream = await fetch(`${UPSTREAM_BASE}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        Accept: 'text/event-stream',
-      },
-      body: JSON.stringify(upstreamPayload),
+    upstream = await fetch(upstreamRequest.url, {
+      ...upstreamRequest.init,
       signal: controller.signal,
     });
   } catch (error) {
@@ -307,7 +159,7 @@ async function handleChat(req, res) {
 
   if (!upstream.ok) {
     res.off('close', abortOnDisconnect);
-    throw await mapUpstreamError(upstream);
+    throw await upstreamResponseToError(upstream);
   }
   if (!upstream.body) {
     res.off('close', abortOnDisconnect);
@@ -372,6 +224,13 @@ async function serveStatic(req, res, pathname) {
   const filePath = resolve(PUBLIC_DIR, relativePath);
   const insidePublicDir = filePath === PUBLIC_DIR || filePath.startsWith(`${PUBLIC_DIR}${sep}`);
   if (!insidePublicDir) {
+    res.writeHead(404, { ...BASE_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not Found');
+    return;
+  }
+  // Deployment metadata for Cloudflare static assets is not part of the app.
+  const firstSegment = relativePath.split(/[\\/]/)[0];
+  if (firstSegment.startsWith('.') || firstSegment === '_headers') {
     res.writeHead(404, { ...BASE_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not Found');
     return;

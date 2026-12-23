@@ -26,17 +26,18 @@
 - **对话管理**：历史记录自动生成标题并按“今天 / 昨天 / 更早”分组，支持删除与撤销、重试失败回答、重新生成最后一条回答。
 - **API Key 管理**：设置在侧栏左下角；可显示/隐藏 Key、更新并重新验证、清除 Key、选择“在此浏览器中记住”或仅本次会话保存。
 - **本地与响应式**：历史对话保存在浏览器 `localStorage`，无账号、无数据库；支持深色/浅色主题和手机抽屉侧栏。
+- **双运行时**：同一套后端核心既可运行在本机 Node 服务，也可部署为 Cloudflare Workers + Static Assets；已提供 Wrangler 配置、Worker 入口和部署说明。
 - **安全细节**：严格 CSP、无第三方脚本/字体/图片；前端 Markdown 渲染先转义原始 HTML，链接仅允许 `http(s)`；API Key 不写入服务端日志或文件。
 
 ## 立即运行
 
 ### 环境要求
 
-- Node.js **20 或更高版本**（开发时使用 Node 26 验证）
+- Node.js **22.19 或更高版本**（Wrangler 4.177 的部署/测试要求；如果只运行 `node server.mjs`，Node 20+ 亦可）
 - 可访问 `https://api.deepseek.com` 的网络
 - 一个可用的 [DeepSeek API Key](https://platform.deepseek.com/api_keys)
 
-运行时**不需要安装任何 npm 依赖**，也没有构建步骤。
+本地运行**不需要安装任何 npm 依赖**，也没有构建步骤；`npm install` 只在部署 Cloudflare 或运行 UI 测试时需要。
 
 ```powershell
 cd DeepSleep
@@ -68,6 +69,116 @@ $env:PORT = '4174'
 node server.mjs
 ```
 
+## 部署到 Cloudflare
+
+仓库已经适配 **Cloudflare Workers + Static Assets**：不需要自己的服务器、数据库或 Cloudflare Pages。前端仍然请求同源 `/api/verify` 和 `/api/chat`，部署后无需改任何前端地址。
+
+```text
+浏览器
+  ├─ /api/verify、/api/chat ─→ worker.mjs ─┐
+  └─ 其他静态资源 ─→ public/（Static Assets） │
+                                             ├─→ api-core.mjs → DeepSeek API
+  本地 node server.mjs ──────────────────────┘
+```
+
+相关文件：
+
+| 文件 | 作用 |
+| --- | --- |
+| [`worker.mjs`](./worker.mjs) | Cloudflare Worker 入口：处理 `/api/verify`、`/api/chat`，直接透传上游 SSE 流 |
+| [`api-core.mjs`](./api-core.mjs) | Node 与 Worker 共用的模型校验、消息清洗、系统提示词注入和上游错误映射 |
+| [`wrangler.jsonc`](./wrangler.jsonc) | Worker 名称、入口、`ASSETS` 绑定、`run_worker_first: ["/api/*"]`、兼容日期与 `DEEPSEEK_BASE_URL` 变量 |
+| [`public/_headers`](./public/_headers) | 给静态资源附加 CSP 和与本地 Node 服务一致的安全响应头 |
+| [`public/.assetsignore`](./public/.assetsignore) | 防止 `_headers` 被当作普通静态文件对外提供 |
+| [`tests/worker.test.mjs`](./tests/worker.test.mjs) | 直接调用 `worker.fetch()` 的 Worker 自动化测试 |
+
+部署前需要：
+
+- Node.js **22.19 或更高版本**（Wrangler 4.177 的要求）
+- 一个 Cloudflare 账号
+- 项目目录中已执行 `npm install`（安装 `wrangler`）
+
+### 方式一：Wrangler CLI（推荐）
+
+1. 登录 Cloudflare：
+
+   ```powershell
+   cd DeepSleep
+   npm install
+   npx wrangler login
+   ```
+
+   浏览器会打开 Cloudflare 授权页面。无桌面环境或 CI 中，可改用 API Token：在 [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens) 创建具有 Workers 编辑权限的 Token（“Edit Cloudflare Workers”模板即可），然后设置 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID` 环境变量，不需要执行 `wrangler login`。**不要将 Token 提交到仓库。**
+
+2. （可选）先在本机运行 Worker 版本：
+
+   ```powershell
+   npm run dev:worker
+   ```
+
+   默认地址是 `http://localhost:8787`。它会运行真正的 `workerd` 本地运行时，读取与生产相同的 `wrangler.jsonc`、`public/_headers` 和 `api-core.mjs`。
+
+3. （可选）只做离线打包校验：
+
+   ```powershell
+   npm run deploy:dry-run
+   ```
+
+4. 部署：
+
+   ```powershell
+   npm run deploy
+   ```
+
+   首次部署成功后 Wrangler 会打印类似 `https://deepsleep.<你的子域>.workers.dev` 的地址；在浏览器打开它，填入自己的 DeepSeek API Key 即可使用。如果账号里已经存在名为 `deepsleep` 的 Worker，请先修改 [`wrangler.jsonc`](./wrangler.jsonc) 的 `name`（Worker 名称只允许小写字母、数字和连字符）。
+
+5. 以后更新代码后，再次执行 `npm run deploy` 即可发布新版本。
+
+如果使用 API Token 做非交互部署：
+
+```powershell
+$env:CLOUDFLARE_API_TOKEN = '<你的 Cloudflare API Token>'
+$env:CLOUDFLARE_ACCOUNT_ID = '<你的 Account ID>'
+npm run deploy
+```
+
+### 方式二：在 Cloudflare 控制台连接 GitHub 仓库
+
+1. 将本仓库推送到你的 GitHub（当前仓库：<https://github.com/hellorichard15-png/DeepSleep>，也可以先 Fork）。
+2. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/)，进入 **Workers & Pages → Create → Workers → Import a repository / Connect to Git**（不同版本控制台的按钮文案可能略有差异）。
+3. 选择 `DeepSleep` 仓库和 `main` 分支，项目根目录保持仓库根目录，构建设置建议填写：
+   - Build command：`npm install`
+   - Deploy command：`npx wrangler deploy`
+4. 保存并部署。Cloudflare 会自动读取仓库中的 `wrangler.jsonc`，将 `public/` 作为静态资源上传，并把 `/api/*` 路由到 `worker.mjs`。
+5. 以后每次推送到 `main`，Cloudflare 会按连接时的构建设置自动重新部署。
+
+### 绑定自定义域名
+
+`workers.dev` 地址在中国大陆网络下可能不稳定。如果需要长期使用，建议使用托管在同一个 Cloudflare 账号下的自定义域名：
+
+1. 打开 **Cloudflare Dashboard → Workers & Pages → deepsleep → Settings → Domains & Routes**。
+2. 点击 **Add → Custom Domain**，填入例如 `sleep.example.com`。
+3. Cloudflare 会自动创建 DNS 记录并签发 HTTPS 证书；等待状态变为 Active 后访问该域名即可。
+
+也可以在 `wrangler.jsonc` 中用 `routes` 配置 `custom_domain: true`（域名必须已托管在同一个 Cloudflare 账号中）。参见 [Cloudflare Custom Domains 文档](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)。
+
+### 环境变量与 Key
+
+| 配置 | 位置 | 默认值 / 说明 |
+| --- | --- | --- |
+| `DEEPSEEK_BASE_URL` | `wrangler.jsonc` 的 `vars` | `https://api.deepseek.com`。需要走代理时改为自己的基础地址；不要以 `/` 结尾 |
+| 访客的 DeepSeek API Key | 浏览器 `localStorage` / `sessionStorage` | 访客首次进入时填写，随请求的 `Authorization` 头发送给 Worker，再转发给 DeepSeek |
+| `DEEPSEEK_API_KEY` | 不需要 | 当前实现**不读取**任何服务端 DeepSeek Key；不要再额外配置它，也不要把访客 Key 写成 Secret |
+
+> Worker 不需要 `nodejs_compat` 兼容标志，也不依赖 Node 内置模块；只使用 Web 标准 `fetch`、`Request`、`Response`、`ReadableStream` 和 `Headers`。 `run_worker_first` 仅包含 `/api/*`，所以静态资源直接由 CDN 返回，既快也不占 Worker 请求数。
+
+### 额度与公开上线注意事项
+
+- Workers Free 套餐包含每天 **100,000 次** Worker 请求、每次 **10 ms** CPU 时间；静态资源请求免费且不计入 Worker 请求，详见 [Workers Limits](https://developers.cloudflare.com/workers/platform/limits/) 与 [Static Assets Billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)。
+- `/api/chat` 通过 `new Response(upstream.body, ...)` 原样返回上游 SSE，没有缓冲整段回答，CPU 消耗很低；等待 DeepSeek 生成的时间主要是 I/O 等待。
+- 当前 Worker 代码**没有内置全局限流或人机校验**。公开分享前请按访问量考虑配置 Cloudflare Rate Limiting、WAF 或 Turnstile，并避免在 Worker 中记录 `Authorization` 头。
+- 访客自带 DeepSeek Key，DeepSeek 用量由访客自己的账号承担；本项目只转发请求。部署到 Cloudflare 后也请按 Cloudflare 的条款和你的隐私政策评估平台侧的数据处理与日志设置。
+
 ## API 对接说明
 
 按 2026 年 12 月 DeepSeek 官方 Chat Completions 文档实现（参考 [Chat Completions API](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/) 与 [思考模式](https://api-docs.deepseek.com/zh-cn/guides/thinking_mode/)）：
@@ -83,11 +194,13 @@ node server.mjs
 
 ```text
 浏览器（fetch + SSE 读取）
-  → 本机 Node 服务（添加固定系统提示词并转发）
-    → DeepSeek /chat/completions
+  → 同源 /api/verify、/api/chat
+      ├─ 本机 Node 服务（server.mjs）  ┐
+      └─ Cloudflare Worker（worker.mjs）┴─→ api-core.mjs（校验 + 注入提示词 + 转发）
+                                                   → DeepSeek /chat/completions
 ```
 
-浏览器只与同源的 Node 服务通信，所以没有浏览器直连 DeepSeek 的 CORS 问题，系统提示词也不会出现在页面的 JavaScript 或请求体中。
+浏览器只与同源后端通信，所以没有浏览器直连 DeepSeek 的 CORS 问题，系统提示词也不会出现在页面的 JavaScript 或请求体中。本机 Node 服务与 Cloudflare Worker 共用 [`api-core.mjs`](./api-core.mjs) 的参数校验、系统提示词注入和上游错误映射，避免两套实现出现行为差异。
 
 ## “只聊睡眠”的提示词设计
 
@@ -106,6 +219,7 @@ node server.mjs
 - `/api/chat` 只接受 `user` / `assistant` 消息，**丢弃客户端传入的任何 `system` 角色消息**，再由服务端在最前面固定加入 `SLEEP_SYSTEM_PROMPT`。
 - 只允许白名单内的两个模型，拒绝未知模型；对上下文长度、单条长度、消息数量做上限裁剪。
 - 浏览器端不直接携带密钥请求 DeepSeek。
+- 以上规则统一由 `api-core.mjs` 实现，并在本机 Node 服务与 Cloudflare Worker 两套运行时之间共享。
 
 > 提示词能显著约束模型行为，但生成式模型的行为无法用提示词做数学意义上的绝对保证。上线到公开互联网前，建议再按实际业务风险增加独立的内容审核/策略服务。
 
@@ -126,34 +240,41 @@ node server.mjs
 ## 隐私与安全说明
 
 - **API Key 只保存在浏览器**：勾选“记住”时保存在 `localStorage`，否则保存在 `sessionStorage`；清除后 Local Storage 与 Session Storage 都会移除。
-- **Key 仍会发送给 DeepSeek**：服务端只是本机转发，不会把 Key 写入日志、文件或数据库。请求上游时才会在 `Authorization: Bearer ...` 中使用。
+- **Key 仍会发送给 DeepSeek**：Node 服务或 Worker 仅作为转发层，本项目的服务端代码不会把 Key 写入日志、文件或数据库。请求上游时才会在 `Authorization: Bearer ...` 中使用；部署到 Cloudflare 时，平台侧的数据处理与日志设置请以 Cloudflare 的条款为准。
 - **历史对话保存在浏览器 `localStorage`**，不会由本服务保存到服务器；提问时对话上下文会发送给 DeepSeek API。
 - **CSP**：`default-src 'self'`、`script-src 'self'`，禁止内联脚本、对象与 iframe 嵌入；没有外部 CDN、字体、统计或广告。
 - **输出渲染**：模型输出先做 HTML 转义，再生成有限的 Markdown 子集；链接只接受 `http(s)`，外部链接带 `rel="noopener noreferrer"`。
 - **不要在不信任的设备上勾选“记住”**：浏览器的本地存储不是加密保险箱。如果设备可能被他人使用，请取消勾选，使用后到“API Key 设置”中清除。
-- **仅面向本机单用户**：默认只监听 `127.0.0.1`。不要把本服务暴露到公网；若确需分享，请先自行加访问控制、HTTPS、速率限制与更强的审核。
+- **公开分享前**：本机 Node 模式默认只监听 `127.0.0.1`，适合个人本机使用；如果部署到 Cloudflare 对外分享，请按实际访问量启用 Rate Limiting、WAF 或 Turnstile，并保留“访客自带 Key”的模式。当前代码尚未内置全局限流或账号系统。
 - 本项目提供睡眠科普与生活建议，不构成医疗诊断或处方。
 
 ## 测试
 
-### 服务端 / 提示词 / 转发测试
+### Node 服务 + Cloudflare Worker 自动化测试
 
 ```powershell
-node tests/server.test.mjs
+npm test
 ```
 
-使用 Node 内置测试模块和本地模拟上游（`tests/mock-upstream.mjs`），覆盖：
+不需要 Cloudflare 账号。`npm test` 会依次运行：
 
-- 静态文件、CSP 与安全响应头
-- `/api/verify` 的有效 / 无效 Key
-- 服务端注入的完整系统提示词、丢弃客户端 `system` 消息
-- `deepseek-flash` / `deepseek-v4-pro` 与深度思考参数
-- 非法模型、非法消息顺序
-- 上游 401 / 429 映射为友好错误且不回显 Key
+- `tests/server.test.mjs`：启动真实的 Node HTTP 服务，通过本机模拟上游验证静态文件、CSP、Key 验证、流式代理和错误映射。
+- `tests/worker.test.mjs`：直接调用 `worker.fetch(request, env)`，用同一个模拟上游验证 Cloudflare Worker 的 `/api/*` 逻辑、请求大小限制、`ASSETS` fallback、JSON 404 和响应头。
+
+两套测试都覆盖：完整的系统提示词注入、丢弃客户端 `system` 消息、`deepseek-flash` / `deepseek-v4-pro` 与深度思考参数、非法模型/消息、上游 401/429 映射为友好错误且不回显 Key。
+
+### 离线打包检查与本地 Worker
+
+```powershell
+npm run deploy:dry-run   # Wrangler 打包 Worker、检查 wrangler.jsonc 与静态资源，不访问网络/不部署
+npm run dev:worker       # 在本机 http://localhost:8787 运行真正的 Worker 运行时
+```
+
+`wrangler.jsonc` 使用 `run_worker_first: ["/api/*"]`，`public/_headers` 会在 Wrangler 启动或部署时被解析，给静态资源添加 CSP 与安全头。
 
 ### 浏览器端到端检查
 
-需要先安装仅用于测试的 `playwright-core`（不会下载浏览器），以及可用的 Chrome：
+`npm install` 会安装 `playwright-core`（不会下载浏览器）和 Wrangler；还需要可用的 Chrome：
 
 ```powershell
 npm install
@@ -170,7 +291,10 @@ npm run test:ui
 
 ```text
 DeepSleep/
-├── server.mjs                 # Node HTTP 服务、静态文件、/api/verify、/api/chat 流式代理
+├── server.mjs                 # 本机 Node HTTP 服务、静态文件、/api/verify、/api/chat 流式代理
+├── worker.mjs                 # Cloudflare Worker 入口（/api/* 与 ASSETS fallback）
+├── api-core.mjs               # Node/Worker 共享的校验、系统提示词注入与上游请求逻辑
+├── wrangler.jsonc             # Cloudflare Worker + Static Assets 配置
 ├── system-prompt.mjs          # 服务端睡眠专用系统提示词
 ├── package.json
 ├── public/
@@ -178,7 +302,9 @@ DeepSleep/
 │   ├── styles.css             # 深/浅主题、桌面/移动响应式、动画
 │   ├── app.js                 # 状态、流式 SSE、Markdown 渲染、交互
 │   ├── theme-init.js          # 首屏前应用已保存主题
-│   └── favicon.svg
+│   ├── favicon.svg
+│   ├── _headers               # Cloudflare 静态资源的 CSP 与安全响应头
+│   └── .assetsignore          # 不上传 _headers 元数据文件
 ├── promo/
 │   ├── DeepSleep-Promo.mp4    # 1080p 宣传片成片（56 秒）
 │   ├── DeepSleep-Promo-poster.png
@@ -189,6 +315,7 @@ DeepSleep/
 ├── tests/
 │   ├── mock-upstream.mjs      # 本地 DeepSeek 兼容模拟上游（仅供测试）
 │   ├── server.test.mjs
+│   ├── worker.test.mjs        # Cloudflare Worker 入口测试
 │   └── ui.test.mjs
 └── preview/                   # README 使用的界面截图
 ```

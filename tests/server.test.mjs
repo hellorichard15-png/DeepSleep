@@ -140,6 +140,8 @@ test('serves the app with a strict CSP and safe static headers', async () => {
 
   const missing = await fetch(`${APP_BASE}/not-a-file.txt`);
   assert.equal(missing.status, 404);
+  assert.equal((await fetch(`${APP_BASE}/_headers`)).status, 404);
+  assert.equal((await fetch(`${APP_BASE}/.assetsignore`)).status, 404);
   const traversal = await fetch(`${APP_BASE}/..%2fserver.mjs`);
   assert.ok([400, 404].includes(traversal.status));
 });
