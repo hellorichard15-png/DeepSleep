@@ -100,6 +100,8 @@ node server.mjs
 
 ### 方式一：Wrangler CLI（推荐）
 
+> Windows ARM64 提示：Wrangler 的本地 `workerd`/`esbuild` 目前需要 x64 运行时（Wrangler 4.177 未提供 Windows ARM64 的 workerd 二进制）。如果 `node -p process.arch` 输出 `arm64` 且你在本机执行 Wrangler 失败，请改用 x64 版 Node.js 22.19+，或直接使用下面的“方式二：Cloudflare 控制台连接 GitHub 仓库”——云端构建运行在 Linux x64 上，不受本机架构影响。
+
 1. 登录 Cloudflare：
 
    ```powershell
