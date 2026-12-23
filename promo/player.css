@@ -1502,7 +1502,7 @@ a {
 
 .goodnight-center {
   position: absolute;
-  top: 97px;
+  top: 70px;
   right: 0;
   left: 0;
   z-index: 5;
@@ -1515,25 +1515,25 @@ a {
 .final-lockup {
   display: flex;
   align-items: center;
-  gap: 29px;
+  gap: 27px;
   will-change: opacity, transform;
 }
 
 .final-mark {
   display: grid;
   place-items: center;
-  width: 104px;
-  height: 104px;
+  width: 96px;
+  height: 96px;
   border: 1px solid rgba(255, 255, 255, .22);
-  border-radius: 32px;
+  border-radius: 30px;
   background: linear-gradient(145deg, #8fa6ff, #526ff0);
   color: #fff;
   box-shadow: 0 25px 58px rgba(54, 81, 220, .4), inset 0 2px 0 rgba(255, 255, 255, .22);
 }
 
 .final-moon-icon {
-  width: 55px;
-  height: 55px;
+  width: 50px;
+  height: 50px;
   stroke-width: 1.7;
 }
 
@@ -1542,7 +1542,7 @@ a {
   align-items: baseline;
   color: #f9fbff;
   font-family: var(--display);
-  font-size: 138px;
+  font-size: 128px;
   font-weight: 760;
   line-height: 1;
   letter-spacing: -.06em;
@@ -1555,12 +1555,12 @@ a {
 }
 
 .final-title {
-  margin: 42px 0 0;
+  margin: 32px 0 0;
   color: #fffaf0;
   font-family: var(--serif);
-  font-size: 113px;
+  font-size: 106px;
   font-weight: 700;
-  line-height: 1.14;
+  line-height: 1.13;
   letter-spacing: -.055em;
   text-shadow: 0 22px 70px rgba(0, 0, 0, .32);
 }
@@ -1570,9 +1570,9 @@ a {
 }
 
 .final-tagline {
-  margin: 29px 0 0;
+  margin: 23px 0 0;
   color: rgba(219, 231, 253, .88);
-  font-size: 37px;
+  font-size: 34px;
   font-weight: 430;
   line-height: 1.55;
   letter-spacing: .035em;
@@ -1580,18 +1580,77 @@ a {
   will-change: opacity, transform;
 }
 
+.final-website {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 25px;
+  padding: 14px 22px 14px 18px;
+  border: 1px solid rgba(184, 203, 255, .42);
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(114, 140, 255, .30), rgba(67, 91, 211, .19));
+  color: #f7faff;
+  box-shadow: 0 22px 60px rgba(20, 36, 102, .40), 0 0 46px rgba(87, 114, 255, .13), inset 0 1px 0 rgba(255, 255, 255, .14);
+  opacity: 0;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  will-change: opacity, transform;
+}
+
+.website-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+
+.website-label i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b8ffd0;
+  box-shadow: 0 0 11px rgba(140, 239, 181, .95);
+}
+
+.website-url {
+  font-family: var(--mono);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+
+.website-arrow {
+  width: 25px;
+  height: 25px;
+  color: #dce7ff;
+  opacity: .85;
+}
+
 .final-url {
   display: flex;
   align-items: center;
-  gap: 13px;
-  margin-top: 35px;
-  padding: 15px 28px;
+  gap: 11px;
+  margin-top: 12px;
+  padding: 11px 25px;
   border: 1px solid rgba(177, 198, 255, .24);
   border-radius: 999px;
   background: rgba(15, 28, 54, .7);
   color: #edf4ff;
   font-family: var(--mono);
-  font-size: 25px;
+  font-size: 22px;
   line-height: 1.35;
   box-shadow: 0 20px 54px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .055);
   opacity: 0;
@@ -1601,15 +1660,15 @@ a {
 }
 
 .github-icon {
-  width: 27px;
-  height: 27px;
+  width: 23px;
+  height: 23px;
   color: #f4f7ff;
 }
 
 .final-small {
-  margin: 25px 0 0;
+  margin: 16px 0 0;
   color: rgba(157, 178, 223, .6);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 420;
   line-height: 1.5;
   letter-spacing: .045em;
@@ -1618,13 +1677,13 @@ a {
 
 .final-goodnight {
   position: absolute;
-  top: 842px;
+  top: 848px;
   right: 0;
   left: 0;
   z-index: 6;
   color: rgba(204, 218, 248, .72);
   font-family: var(--serif);
-  font-size: 33px;
+  font-size: 31px;
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: .16em;

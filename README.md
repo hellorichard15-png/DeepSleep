@@ -4,6 +4,7 @@
 
 **DeepSleep** 是一个只聊睡眠的 DeepSeek 风格 AI 对话网页。首次打开会先请你填写并验证 DeepSeek API Key，验证通过后进入聊天界面；所有回答都由服务端的睡眠专用系统提示词约束，非睡眠问题会被简短、友善地拒绝。
 
+**官网：** <https://deepsleep.hellorichard15.workers.dev><br>
 **GitHub 仓库：** <https://github.com/hellorichard15-png/DeepSleep>
 
 ![DeepSleep 深色欢迎页](./preview/welcome-dark.png)
@@ -14,7 +15,9 @@
 
 [![DeepSleep 宣传片封面](./promo/DeepSleep-Promo-poster.png)](./promo/DeepSleep-Promo.mp4)
 
-中文旁白与硬字幕，包含原创氛围配乐、真实产品界面演示、深度思考、越界拒答和隐私说明。分镜脚本、旁白与可编辑的动态舞台见 [`promo/script.md`](./promo/script.md)。
+无旁白、保留中文硬字幕，搭配原创宣传片 BGM《Night Bloom》（90 BPM、D 大调 / B 小调、56 秒，全程无人声）。影片包含真实产品界面演示、深度思考、越界拒答和隐私说明；片尾在 GitHub 仓库地址上方标注官网地址。
+
+[♪ 单独下载 BGM《Night Bloom》（M4A）](./promo/DeepSleep-Promo-BGM.m4a)。分镜、字幕与可编辑的动态舞台见 [`promo/script.md`](./promo/script.md)。
 
 ## 功能一览
 
@@ -308,10 +311,11 @@ DeepSleep/
 │   ├── _headers               # Cloudflare 静态资源的 CSP 与安全响应头
 │   └── .assetsignore          # 不上传 _headers 元数据文件
 ├── promo/
-│   ├── DeepSleep-Promo.mp4    # 1080p 宣传片成片（56 秒）
+│   ├── DeepSleep-Promo.mp4    # 1080p 宣传片成片（56 秒，无旁白）
+│   ├── DeepSleep-Promo-BGM.m4a  # 原创 BGM《Night Bloom》独立音轨
 │   ├── DeepSleep-Promo-poster.png
 │   ├── DeepSleep-Promo.srt    # 独立字幕
-│   ├── script.md              # 旁白、分镜和制作说明
+│   ├── script.md              # 字幕、分镜和制作说明
 │   ├── player.html / .css / .js  # 可编辑的动态图形舞台
 │   └── render-frames.mjs      # 逐帧渲染脚本
 ├── tests/

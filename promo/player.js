@@ -47,7 +47,7 @@
     { start: 18.20, end: 27.80, text: '把入睡困扰说出来。它会给出今晚就能试试的方法，也会用深度思考，拆解更复杂的问题。' },
     { start: 29.40, end: 37.82, text: '它不跑题。不是睡眠的问题，会被温柔地拒绝。只聊睡眠，才更专注。' },
     { start: 39.00, end: 46.32, text: '你的 DeepSeek 密钥，只保存在浏览器里。历史记录，也只留在本机。' },
-    { start: 48.00, end: 55.16, text: 'DeepSleep。把夜晚，还给睡眠。现在，开始你的晚安对话。' },
+    { start: 48.00, end: 51.95, text: 'DeepSleep。把夜晚，还给睡眠。现在，开始你的晚安对话。' },
   ];
 
   function reveal(element, local, start, options = {}) {
@@ -422,6 +422,7 @@
   const finalOrbitA = byId('final-orbit-a');
   const finalOrbitB = byId('final-orbit-b');
   const finalTagline = byId('final-tagline');
+  const finalWebsite = byId('final-website');
   const finalUrl = byId('final-url');
   const finalSmall = byId('final-small');
   const finalGoodnight = byId('final-goodnight');
@@ -436,10 +437,11 @@
     finalOrbitA.style.transform = `rotate(${local * 1.4}deg)`;
     finalOrbitB.style.transform = `rotate(${local * -0.85}deg)`;
 
-    reveal(finalTagline, local, 4.15, { duration: 0.72, distance: 18, blur: 6 });
-    reveal(finalUrl, local, 5.92, { duration: 0.72, distance: 20, blur: 7, fromScale: 0.93 });
-    reveal(finalSmall, local, 6.36, { duration: 0.65, distance: 12, blur: 5 });
-    reveal(finalGoodnight, local, 7.16, { duration: 0.72, distance: 10, blur: 4 });
+    reveal(finalTagline, local, 4.08, { duration: 0.72, distance: 18, blur: 6 });
+    reveal(finalWebsite, local, 4.78, { duration: 0.72, distance: 20, blur: 7, fromScale: 0.93 });
+    reveal(finalUrl, local, 5.22, { duration: 0.72, distance: 18, blur: 7, fromScale: 0.95 });
+    reveal(finalSmall, local, 5.72, { duration: 0.65, distance: 12, blur: 5 });
+    reveal(finalGoodnight, local, 6.42, { duration: 0.72, distance: 10, blur: 4 });
   }
 
   /* ----------------------------------------------------------------------
