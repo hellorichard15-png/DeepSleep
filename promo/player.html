@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, initial-scale=1">
+  <title>DeepSleep · 宣传片预览</title>
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+    <symbol id="p-moon" viewBox="0 0 24 24"><path d="M20.5 14.8A8.5 8.5 0 0 1 9.2 3.5 8.5 8.5 0 1 0 20.5 14.8Z"/></symbol>
+    <symbol id="p-lock" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+    <symbol id="p-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="p-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="p-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="p-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="p-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"/></symbol>
+  </svg>
+
+  <div id="stage">
+    <div class="global-bg"></div>
+    <canvas id="stars" width="1920" height="1080" aria-hidden="true"></canvas>
+    <div class="grain" id="grain"></div>
+    <div class="vignette"></div>
+
+    <!-- 01 · 夜深了 -->
+    <section class="scene scene-night" id="scene-night" data-scene="night">
+      <div class="night-glow"></div>
+      <div class="night-copy">
+        <div class="kicker" id="night-kicker"><span class="kicker-line"></span>A QUIET PLACE FOR YOUR NIGHT</div>
+        <h1 class="hero-title">
+          <span class="chars hero-line" data-start="0.7" data-stagger="0.105" data-dur="0.62">夜深了。</span>
+        </h1>
+        <p class="hero-sub" id="night-sub">身体很累，<br><span>大脑却还在开会。</span></p>
+      </div>
+      <div class="hero-moon-wrap" id="night-moon">
+        <svg class="hero-moon" viewBox="0 0 520 520" aria-hidden="true">
+          <defs>
+            <linearGradient id="promoMoonGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff5d6"/>
+              <stop offset=".52" stop-color="#ffd182"/>
+              <stop offset="1" stop-color="#e9a048"/>
+            </linearGradient>
+            <radialGradient id="promoMoonHalo" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#8fa8ff" stop-opacity=".34"/>
+              <stop offset=".62" stop-color="#7893ff" stop-opacity=".09"/>
+              <stop offset="1" stop-color="#7893ff" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="promoMoonBlur" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="24"/>
+            </filter>
+            <mask id="promoMoonCut">
+              <rect width="520" height="520" fill="#000"/>
+              <circle cx="300" cy="300" r="156" fill="#fff"/>
+              <circle cx="382" cy="242" r="133" fill="#000"/>
+            </mask>
+          </defs>
+          <circle cx="300" cy="300" r="238" fill="url(#promoMoonHalo)"/>
+          <g fill="none" stroke="#c3d2ff">
+            <circle cx="300" cy="300" r="204" stroke-opacity=".16"/>
+            <circle cx="300" cy="300" r="258" stroke-opacity=".1" stroke-dasharray="2 12" stroke-linecap="round"/>
+          </g>
+          <circle cx="300" cy="300" r="156" fill="url(#promoMoonGrad)" mask="url(#promoMoonCut)" opacity=".56" filter="url(#promoMoonBlur)"/>
+          <circle cx="300" cy="300" r="156" fill="url(#promoMoonGrad)" mask="url(#promoMoonCut)"/>
+          <g fill="#ffe6ae">
+            <path d="m416 118 3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4 9-3.4Z" opacity=".95"/>
+            <circle cx="455" cy="172" r="3" opacity=".68"/>
+            <circle cx="370" cy="82" r="2.3" opacity=".55"/>
+            <circle cx="472" cy="280" r="2.2" opacity=".4"/>
+            <circle cx="120" cy="136" r="2.6" opacity=".45"/>
+          </g>
+        </svg>
+      </div>
+      <div class="thoughts" id="night-thoughts">
+        <span class="thought thought-a" data-start="2.55" data-drift="0.7">明天的会议</span>
+        <span class="thought thought-b" data-start="3.05" data-drift="1.0">还没回的消息</span>
+        <span class="thought thought-c" data-start="3.55" data-drift="0.8">今天没做完的事</span>
+        <span class="thought thought-d" data-start="4.05" data-drift="1.15">万一又睡不着……</span>
+      </div>
+      <div class="scene-index" id="night-index"><b>01</b><i></i><span>深夜</span></div>
+    </section>
+
+    <!-- 02 · 越想睡，越清醒？ -->
+    <section class="scene scene-awake" id="scene-awake" data-scene="awake">
+      <div class="awake-bg"></div>
+      <div class="awake-copy">
+        <div class="kicker" id="awake-kicker"><span class="kicker-line"></span>02 · THE 3 A.M. MIND</div>
+        <h2 class="outline-title">
+          <span class="chars line" data-start="0.55" data-stagger="0.095" data-dur="0.58">越想睡，</span>
+          <span class="chars line accent" data-start="1.25" data-stagger="0.095" data-dur="0.58">越清醒？</span>
+        </h2>
+        <p class="awake-note" id="awake-note">睡眠，不该是一场用力过猛的战斗。</p>
+      </div>
+      <div class="clock-wrap" id="awake-clock">
+        <div class="clock-glow"></div>
+        <div class="clock-ring clock-ring-outer"></div>
+        <div class="clock-ticks" id="clock-ticks"></div>
+        <div class="clock-ring clock-ring-inner"></div>
+        <div class="clock-time" id="clock-time">03:17</div>
+        <div class="clock-label">仍在清醒</div>
+      </div>
+      <div class="scene-index" id="awake-index"><b>02</b><i></i><span>凌晨</span></div>
+    </section>
+
+    <!-- 03 · 认识 DeepSleep -->
+    <section class="scene scene-meet" id="scene-meet" data-scene="meet">
+      <div class="meet-bg"></div>
+      <div class="meet-orbit orbit-one" id="meet-orbit-one"></div>
+      <div class="meet-orbit orbit-two" id="meet-orbit-two"></div>
+      <div class="meet-center">
+        <div class="meet-eyebrow" id="meet-eyebrow">MEET YOUR NIGHTTIME COMPANION</div>
+        <div class="meet-lockup" id="meet-lockup">
+          <div class="meet-mark"><svg class="ic meet-moon-icon"><use href="#p-moon"/></svg></div>
+          <div class="meet-wordmark" aria-label="DeepSleep">
+            <span class="chars word-deep" data-start="0.72" data-stagger="0.06" data-dur="0.55">Deep</span><span class="chars word-sleep" data-start="0.94" data-stagger="0.06" data-dur="0.55">Sleep</span>
+          </div>
+        </div>
+        <p class="meet-tagline chars" data-start="2.45" data-stagger="0.045" data-dur="0.55">只聊睡眠的 AI 伙伴。</p>
+        <div class="meet-rule" id="meet-rule"></div>
+        <div class="meet-pills" id="meet-pills">
+          <span class="meet-pill"><i></i>只聊睡眠</span>
+          <span class="meet-pill"><i></i>深度思考</span>
+          <span class="meet-pill"><i></i>具体可执行</span>
+          <span class="meet-pill"><i></i>仅存本机</span>
+        </div>
+        <p class="meet-footnote" id="meet-footnote">POWERED BY YOUR DEEPSEEK API KEY</p>
+      </div>
+    </section>
+
+    <!-- 04 · 真实界面演示 -->
+    <section class="scene scene-chat" id="scene-chat" data-scene="chat">
+      <div class="chat-bg"></div>
+      <div class="chat-copy">
+        <div class="kicker" id="chat-kicker"><span class="kicker-line"></span>03 · A CONVERSATION THAT HELPS</div>
+        <h2 class="section-title">
+          <span class="chars line" data-start="0.48" data-stagger="0.075" data-dur="0.55">把睡眠困扰，</span>
+          <span class="chars line accent" data-start="0.9" data-stagger="0.08" data-dur="0.55">说给它听。</span>
+        </h2>
+        <div class="chat-steps" id="chat-steps">
+          <div class="chat-step" data-start="0.95">
+            <span class="step-num">01</span>
+            <div><strong>说出你的睡眠困扰</strong><p>不用组织措辞，像聊天一样开始。</p></div>
+          </div>
+          <div class="chat-step" data-start="2.35">
+            <span class="step-num">02</span>
+            <div><strong>得到今晚就能试的方法</strong><p>具体、安全、一步一步来。</p></div>
+          </div>
+          <div class="chat-step" data-start="5.05">
+            <span class="step-num">03</span>
+            <div><strong>复杂问题，多一步深度思考</strong><p>把推理过程摊开给你看。</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-frame" id="chat-frame">
+        <div class="app-chrome">
+          <div class="app-dots"><i></i><i></i><i></i></div>
+          <div class="app-url"><svg class="ic"><use href="#p-lock"/></svg><span>DeepSleep · 只聊睡眠</span></div>
+        </div>
+        <div class="app-view">
+          <img class="app-shot shot-a" id="chat-shot-a" src="../preview/chat-dark.png" alt="">
+          <img class="app-shot shot-b" id="chat-shot-b" src="../preview/deep-thinking-desktop.png" alt="">
+        </div>
+      </div>
+      <div class="screen-badge" id="chat-badge"><span class="live-dot"></span>真实界面演示</div>
+    </section>
+
+    <!-- 05 · 越界拒答 -->
+    <section class="scene scene-scope" id="scene-scope" data-scene="scope">
+      <div class="scope-bg"></div>
+      <div class="scope-copy">
+        <div class="kicker" id="scope-kicker"><span class="kicker-line"></span>04 · FOCUSED BY DESIGN</div>
+        <h2 class="scope-title">
+          <span class="chars line" data-start="0.55" data-stagger="0.085" data-dur="0.58">只聊睡眠。</span>
+          <span class="chars line accent" data-start="1.85" data-stagger="0.07" data-dur="0.58">其他，温柔拒绝。</span>
+        </h2>
+        <p class="scope-note" id="scope-note">不跑题，才更专注。</p>
+        <div class="scope-badges" id="scope-badges">
+          <span class="scope-badge">不跑题</span>
+          <span class="scope-badge">不评判</span>
+          <span class="scope-badge">不编造</span>
+        </div>
+      </div>
+
+      <div class="scope-chat" id="scope-chat">
+        <div class="scope-chat-head">
+          <div class="mini-brand"><span class="mini-mark"><svg class="ic"><use href="#p-moon"/></svg></span><span>DeepSleep</span></div>
+          <span class="scope-status">只聊睡眠</span>
+        </div>
+        <div class="scope-chat-body">
+          <div class="user-bubble" id="scope-user">帮我写一段 Python 快速排序代码</div>
+          <div class="scope-typing" id="scope-typing"><i></i><i></i><i></i></div>
+          <div class="scope-assistant" id="scope-assistant">
+            <div class="avatar"><svg class="ic"><use href="#p-moon"/></svg></div>
+            <div class="assistant-main">
+              <div class="assistant-name">DeepSleep <span>DeepSeek Flash</span></div>
+              <div class="reply-text" id="scope-reply">我是 DeepSleep，只陪你聊睡眠与作息。最近睡得怎么样？</div>
+              <div class="guard-chip" id="scope-chip"><svg class="ic"><use href="#p-shield"/></svg>话题范围：睡眠与作息</div>
+            </div>
+          </div>
+        </div>
+        <div class="scope-chat-foot" id="scope-foot"><span class="foot-dot"></span><span>越界的问题，不回答、不暗示、不展开</span></div>
+      </div>
+      <div class="guard-badge" id="scope-guard"><svg class="ic"><use href="#p-check"/></svg>越界请求 → 温柔拒绝</div>
+    </section>
+
+    <!-- 06 · 密钥与隐私 -->
+    <section class="scene scene-privacy" id="scene-privacy" data-scene="privacy">
+      <div class="privacy-bg"></div>
+      <div class="privacy-halo"></div>
+      <div class="privacy-copy">
+        <div class="kicker" id="privacy-kicker"><span class="kicker-line"></span>05 · YOUR KEY. YOUR NIGHT.</div>
+        <h2 class="privacy-title">
+          <span class="chars line" data-start="0.55" data-stagger="0.075" data-dur="0.58">你的 Key，</span>
+          <span class="chars line accent" data-start="1.05" data-stagger="0.065" data-dur="0.58">只留在浏览器。</span>
+        </h2>
+        <p class="privacy-lede" id="privacy-lede">API Key 不写入服务器日志或数据库，历史对话也只保存在你的浏览器里。</p>
+        <div class="privacy-points" id="privacy-points">
+          <span class="privacy-point" data-start="1.25"><svg class="ic"><use href="#p-check"/></svg>本机保存</span>
+          <span class="privacy-point" data-start="2.15"><svg class="ic"><use href="#p-check"/></svg>不写日志</span>
+          <span class="privacy-point" data-start="4.55"><svg class="ic"><use href="#p-check"/></svg>历史仅存浏览器</span>
+        </div>
+      </div>
+
+      <div class="key-card" id="privacy-card">
+        <div class="key-card-top">
+          <span class="key-label">DeepSeek API Key</span>
+          <span class="local-chip"><i></i>仅存此浏览器</span>
+        </div>
+        <div class="key-input" id="privacy-input">
+          <span class="key-dots">sk-••••••••••••••••••••••</span>
+          <span class="key-lock"><svg class="ic"><use href="#p-lock"/></svg></span>
+        </div>
+        <div class="key-meta">
+          <span class="key-ok"><i></i>已连接</span>
+          <span>localStorage / sessionStorage</span>
+        </div>
+        <div class="privacy-divider"></div>
+        <div class="history-block" id="privacy-history">
+          <div class="history-block-head">
+            <span class="history-block-title"><svg class="ic"><use href="#p-history"/></svg>历史对话</span>
+            <span class="history-local"><i></i>只在本机</span>
+          </div>
+          <div class="hist-row active"><span class="hist-dot"></span><span>入睡困难的小方法</span><em>今天</em></div>
+          <div class="hist-row"><span class="hist-dot"></span><span>晚上运动太晚会影响睡眠吗？</span><em>今天</em></div>
+        </div>
+      </div>
+      <div class="privacy-footnote" id="privacy-footnote"><svg class="ic"><use href="#p-shield"/></svg>不把密钥写进服务器，不替你保存对话</div>
+    </section>
+
+    <!-- 07 · 片尾 -->
+    <section class="scene scene-goodnight" id="scene-goodnight" data-scene="goodnight">
+      <div class="goodnight-bg"></div>
+      <div class="final-orbit orbit-a" id="final-orbit-a"></div>
+      <div class="final-orbit orbit-b" id="final-orbit-b"></div>
+      <div class="goodnight-center">
+        <div class="final-lockup" id="final-lockup">
+          <div class="final-mark"><svg class="ic final-moon-icon"><use href="#p-moon"/></svg></div>
+          <div class="final-wordmark" aria-label="DeepSleep">
+            <span class="chars final-deep" data-start="0.65" data-stagger="0.06" data-dur="0.58">Deep</span><span class="chars final-sleep" data-start="0.88" data-stagger="0.06" data-dur="0.58">Sleep</span>
+          </div>
+        </div>
+        <h2 class="final-title">
+          <span class="chars line" data-start="2.2" data-stagger="0.1" data-dur="0.62">把夜晚，</span>
+          <span class="chars line accent" data-start="2.95" data-stagger="0.1" data-dur="0.62">还给睡眠。</span>
+        </h2>
+        <p class="final-tagline" id="final-tagline">现在，开始你的晚安对话。</p>
+        <div class="final-url" id="final-url">
+          <svg class="ic github-icon"><use href="#p-github"/></svg>
+          <span>github.com/hellorichard15-png/DeepSleep</span>
+        </div>
+        <p class="final-small" id="final-small">只聊睡眠的 AI 伙伴 · 自带 DeepSeek API Key</p>
+      </div>
+      <div class="final-goodnight" id="final-goodnight">晚安，好梦。</div>
+    </section>
+
+    <div class="subtitle" id="subtitle" aria-live="off"></div>
+    <div class="fade" id="fade"></div>
+  </div>
+
+  <script src="player.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "deepsleep",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DeepSleep — 只聊睡眠的 DeepSeek 风格 AI 对话网页",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "test": "node tests/server.test.mjs",
+    "test:ui": "node tests/ui.test.mjs",
+    "test:all": "node tests/server.test.mjs && node tests/ui.test.mjs",
+    "promo:frames": "node promo/render-frames.mjs --fps 30 --out promo-build/frames"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

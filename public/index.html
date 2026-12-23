@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d1b" id="themeColorMeta">
+  <meta name="description" content="DeepSleep 是一个只聊睡眠的 AI 对话空间。填入自己的 DeepSeek API Key，聊聊入睡、梦境、作息与每一个与睡眠有关的小问题。">
+  <title>DeepSleep · 只聊睡眠的 AI 伙伴</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/theme-init.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- Icon sprite: all icons are inline SVG, so the page needs no third-party requests. -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.8A8.5 8.5 0 0 1 9.2 3.5 8.5 8.5 0 1 0 20.5 14.8Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.1 12.3a1 1 0 0 1 0-.6 10.75 10.75 0 0 1 19.8 0 1 1 0 0 1 0 .6 10.75 10.75 0 0 1-19.8 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.7 5.1a10.7 10.7 0 0 1 11.2 6.6 1 1 0 0 1 0 .6 10.7 10.7 0 0 1-1.4 2.5M14.1 14.2a3 3 0 0 1-4.2-4.2M17.5 17.5a10.75 10.75 0 0 1-15.4-5.2 1 1 0 0 1 0-.6 10.75 10.75 0 0 1 4.4-5.1M2 2l20 20"/></symbol>
+    <symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M12.8 19.6A2 2 0 1 0 14 16H2M17.5 8a2.5 2.5 0 1 1 2 4H2M9.8 4.4A2 2 0 1 1 11 8H2"/></symbol>
+    <symbol id="i-sun-medium" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M17.7 17.7l.7.7M18.4 5.6l-.7.7M6.3 17.7l-.7.7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M4 6h8M17 6h3M4 12h2M11 12h9M4 18h7M16 18h4"/><circle cx="14.5" cy="6" r="2.5"/><circle cx="8.5" cy="12" r="2.5"/><circle cx="13.5" cy="18" r="2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  </svg>
+
+  <div id="app" class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="对话侧栏">
+      <div class="sidebar-head">
+        <a class="brand" href="/" aria-label="DeepSleep 首页">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-moon"></use></svg></span>
+          <span class="brand-word" aria-hidden="true"><span class="brand-deep">Deep</span><span class="brand-sleep">Sleep</span></span>
+        </a>
+        <button id="sidebarClose" class="icon-btn sidebar-close" type="button" aria-label="关闭侧栏">
+          <svg class="icon" width="19" height="19"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <button id="newChatBtn" class="new-chat" type="button">
+        <span class="new-chat-icon" aria-hidden="true"><svg class="icon" width="17" height="17"><use href="#i-plus"></use></svg></span>
+        <span>开启新对话</span>
+      </button>
+
+      <div class="history-region">
+        <div class="history-heading">
+          <span>对话记录</span>
+          <span id="historyCount" class="history-count" aria-label="对话数量"></span>
+        </div>
+        <nav id="historyList" class="history-list" aria-label="历史对话"></nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-principle">
+          <span class="principle-icon" aria-hidden="true"><svg class="icon" width="15" height="15"><use href="#i-moon"></use></svg></span>
+          <div>
+            <strong>只聊睡眠</strong>
+            <span>其他话题会被温柔地拒绝</span>
+          </div>
+        </div>
+        <button id="settingsBtn" class="account-button" type="button" aria-haspopup="dialog">
+          <span class="account-icon" aria-hidden="true"><svg class="icon" width="17" height="17"><use href="#i-sliders-horizontal"></use></svg></span>
+          <span class="account-copy">
+            <strong>API Key 设置</strong>
+            <small id="keyStatus">已连接</small>
+          </span>
+          <svg class="icon account-chevron" width="15" height="15" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+        </button>
+      </div>
+    </aside>
+
+    <button id="sidebarBackdrop" class="sidebar-backdrop" type="button" aria-label="关闭侧栏" tabindex="-1" hidden></button>
+
+    <main id="chatStage" class="chat-stage">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-btn mobile-only" type="button" aria-label="打开对话侧栏" aria-controls="sidebar" aria-expanded="false">
+          <svg class="icon" width="20" height="20"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="topbar-copy">
+          <h1 id="topbarTitle">新的睡眠咨询</h1>
+          <p id="topbarSubtitle">只聊睡眠与作息</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="local-chip"><svg class="icon" width="13" height="13" aria-hidden="true"><use href="#i-lock"></use></svg><span>仅保存在本机</span></span>
+          <button id="themeToggle" class="icon-btn theme-toggle" type="button" aria-label="切换为浅色主题" title="切换为浅色主题">
+            <svg class="icon" width="18" height="18" aria-hidden="true"><use id="themeIcon" href="#i-sun"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="chatScroll" class="chat-scroll">
+        <section id="welcomeScreen" class="welcome" aria-labelledby="welcomeTitle">
+          <div class="welcome-content">
+            <div class="welcome-emblem" aria-hidden="true">
+              <svg class="welcome-moon-art" viewBox="0 0 128 128">
+                <defs>
+                  <linearGradient id="welcomeMoonGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#fff2cb"/>
+                    <stop offset=".55" stop-color="#ffd486"/>
+                    <stop offset="1" stop-color="#efa94f"/>
+                  </linearGradient>
+                  <radialGradient id="welcomeHalo" cx=".5" cy=".5" r=".5">
+                    <stop offset="0" stop-color="#94acff" stop-opacity=".28"/>
+                    <stop offset="1" stop-color="#94acff" stop-opacity="0"/>
+                  </radialGradient>
+                  <mask id="welcomeCrescentMask">
+                    <rect width="128" height="128" fill="#000"/>
+                    <circle cx="62" cy="64" r="34" fill="#fff"/>
+                    <circle cx="79" cy="54" r="30.5" fill="#000"/>
+                  </mask>
+                </defs>
+                <circle cx="64" cy="64" r="62" fill="url(#welcomeHalo)"/>
+                <circle cx="64" cy="64" r="49" fill="none" stroke="currentColor" stroke-opacity=".12"/>
+                <circle cx="64" cy="64" r="60" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-dasharray="1 7" stroke-linecap="round"/>
+                <circle cx="62" cy="64" r="34" fill="url(#welcomeMoonGrad)" mask="url(#welcomeCrescentMask)"/>
+                <g fill="#ffe4ab">
+                  <path d="m100 27 1.7 4.5 4.5 1.7-4.5 1.7L100 39.4l-1.7-4.5-4.5-1.7 4.5-1.7Z"/>
+                  <circle cx="106" cy="48" r="1.7" opacity=".7"/>
+                  <circle cx="26" cy="27" r="1.4" opacity=".55"/>
+                  <circle cx="19" cy="86" r="1.1" opacity=".45"/>
+                </g>
+              </svg>
+            </div>
+
+            <p class="welcome-eyebrow"><span></span>晚安，欢迎来到 DeepSleep<span></span></p>
+            <h2 id="welcomeTitle">今晚，想聊点什么？</h2>
+            <p class="welcome-sub">从入睡到醒来，把关于睡眠的小困扰交给我。<br><span>这里只聊睡眠，也只为你保留这片安静。</span></p>
+
+            <div class="suggestions" role="group" aria-label="试试这样问">
+              <button class="suggestion-card" type="button" data-prompt="我躺下很久还是睡不着，有哪些今晚就能试试的方法？" data-title="入睡困难的小方法">
+                <span class="suggestion-icon tone-blue" aria-hidden="true"><svg class="icon" width="19" height="19"><use href="#i-moon"></use></svg></span>
+                <span class="suggestion-copy">
+                  <strong>躺下很久，还是睡不着</strong>
+                  <span>从今晚就能试的小方法开始</span>
+                </span>
+                <span class="suggestion-go" aria-hidden="true"><svg class="icon" width="15" height="15"><use href="#i-arrow-up-right"></use></svg></span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="我经常在凌晨三四点醒来，之后就很难再睡着，这是为什么，可以怎么改善？" data-title="半夜醒来怎么办">
+                <span class="suggestion-icon tone-violet" aria-hidden="true"><svg class="icon" width="19" height="19"><use href="#i-clock"></use></svg></span>
+                <span class="suggestion-copy">
+                  <strong>凌晨总会醒来，怎么办？</strong>
+                  <span>了解夜间易醒的常见原因</span>
+                </span>
+                <span class="suggestion-go" aria-hidden="true"><svg class="icon" width="15" height="15"><use href="#i-arrow-up-right"></use></svg></span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="请帮我设计一套适合工作日晚上、大约 30 分钟的睡前放松流程。" data-title="睡前放松流程">
+                <span class="suggestion-icon tone-teal" aria-hidden="true"><svg class="icon" width="19" height="19"><use href="#i-wind"></use></svg></span>
+                <span class="suggestion-copy">
+                  <strong>安排一套睡前放松流程</strong>
+                  <span>给自己一段慢下来的时间</span>
+                </span>
+                <span class="suggestion-go" aria-hidden="true"><svg class="icon" width="15" height="15"><use href="#i-arrow-up-right"></use></svg></span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="我晚上睡够了，白天却总是犯困，可能有哪些原因？" data-title="白天总犯困正常吗">
+                <span class="suggestion-icon tone-amber" aria-hidden="true"><svg class="icon" width="19" height="19"><use href="#i-sun-medium"></use></svg></span>
+                <span class="suggestion-copy">
+                  <strong>白天总犯困，正常吗？</strong>
+                  <span>看看睡眠是不是在偷偷欠债</span>
+                </span>
+                <span class="suggestion-go" aria-hidden="true"><svg class="icon" width="15" height="15"><use href="#i-arrow-up-right"></use></svg></span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div id="messages" class="messages" role="log" aria-label="对话消息" aria-live="off"></div>
+      </div>
+
+      <div class="composer-area">
+        <form id="composerForm" class="composer-form" autocomplete="off">
+          <div id="composerShell" class="composer-shell">
+            <label class="sr-only" for="messageInput">向 DeepSleep 提问</label>
+            <textarea id="messageInput" class="message-input" name="message" rows="1" maxlength="4000" placeholder="问问 DeepSleep，关于睡眠的任何事…" enterkeyhint="send"></textarea>
+            <div class="composer-toolbar">
+              <div class="composer-tools">
+                <button id="thinkingToggle" class="tool-button thinking-toggle" type="button" role="switch" aria-checked="false" title="让模型先深入推理，适合复杂问题，响应会慢一些">
+                  <svg class="icon" width="15" height="15" aria-hidden="true"><use href="#i-sparkles"></use></svg>
+                  <span>深度思考</span>
+                </button>
+                <div class="model-picker-wrap">
+                  <button id="modelBtn" class="tool-button model-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="modelMenu">
+                    <span id="modelButtonLabel">DeepSeek Flash</span>
+                    <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                  </button>
+                  <div id="modelMenu" class="model-menu" role="listbox" aria-label="选择模型" hidden>
+                    <div class="model-menu-label">选择模型</div>
+                    <button class="model-option" type="button" role="option" data-model="deepseek-flash" aria-selected="true">
+                      <span class="model-option-main">
+                        <span class="model-option-title">DeepSeek Flash <em>推荐</em></span>
+                        <span class="model-option-desc">响应轻快，适合日常睡眠咨询</span>
+                      </span>
+                      <span class="model-radio" aria-hidden="true"></span>
+                    </button>
+                    <button class="model-option" type="button" role="option" data-model="deepseek-v4-pro" aria-selected="false">
+                      <span class="model-option-main">
+                        <span class="model-option-title">DeepSeek Pro</span>
+                        <span class="model-option-desc">更擅长复杂问题，响应稍慢</span>
+                      </span>
+                      <span class="model-radio" aria-hidden="true"></span>
+                    </button>
+                    <p class="model-menu-note">由你的 DeepSeek API Key 提供支持</p>
+                  </div>
+                </div>
+              </div>
+              <div class="composer-actions">
+                <span id="charCount" class="char-count" aria-live="off"></span>
+                <button id="sendBtn" class="send-btn" type="submit" aria-label="发送消息" disabled>
+                  <svg class="icon send-icon" width="19" height="19" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+                  <svg class="icon stop-icon" width="15" height="15" aria-hidden="true"><use href="#i-square"></use></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+        <p class="composer-note">
+          <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#i-shield-check"></use></svg>
+          <span>只聊睡眠与作息 · AI 建议仅供参考，不能替代专业诊疗</span>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon" aria-hidden="true"><svg class="icon" width="14" height="14"><use href="#i-check"></use></svg></span>
+    <span id="toastMessage" class="toast-message"></span>
+    <button id="toastAction" class="toast-action" type="button" hidden></button>
+  </div>
+
+  <div id="liveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="onboarding" class="onboarding-layer" hidden>
+    <div class="onboarding-card" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle" aria-describedby="onboardingIntro">
+      <section class="onboarding-art" aria-label="DeepSleep 介绍">
+        <div class="art-stars" aria-hidden="true">
+          <i class="star s1"></i><i class="star s2"></i><i class="star s3"></i><i class="star s4"></i><i class="star s5"></i><i class="star s6"></i><i class="star s7"></i><i class="star s8"></i>
+        </div>
+
+        <div class="brand brand-on-art">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-moon"></use></svg></span>
+          <span class="brand-word"><span class="brand-deep">Deep</span><span class="brand-sleep">Sleep</span></span>
+        </div>
+
+        <div class="art-moon" aria-hidden="true">
+          <svg viewBox="0 0 520 520">
+            <defs>
+              <linearGradient id="artMoonGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff3ce"/>
+                <stop offset=".55" stop-color="#ffd182"/>
+                <stop offset="1" stop-color="#e9a048"/>
+              </linearGradient>
+              <radialGradient id="artMoonHalo" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#8fa8ff" stop-opacity=".28"/>
+                <stop offset=".65" stop-color="#7893ff" stop-opacity=".08"/>
+                <stop offset="1" stop-color="#7893ff" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="artMoonBlur" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="24"/>
+              </filter>
+              <mask id="artMoonCut">
+                <rect width="520" height="520" fill="#000"/>
+                <circle cx="300" cy="300" r="156" fill="#fff"/>
+                <circle cx="382" cy="242" r="133" fill="#000"/>
+              </mask>
+            </defs>
+            <circle cx="300" cy="300" r="236" fill="url(#artMoonHalo)"/>
+            <g fill="none" stroke="#c3d2ff">
+              <circle cx="300" cy="300" r="204" stroke-opacity=".15"/>
+              <circle cx="300" cy="300" r="258" stroke-opacity=".1" stroke-dasharray="2 12" stroke-linecap="round"/>
+            </g>
+            <circle cx="300" cy="300" r="156" fill="url(#artMoonGrad)" mask="url(#artMoonCut)" opacity=".55" filter="url(#artMoonBlur)"/>
+            <circle cx="300" cy="300" r="156" fill="url(#artMoonGrad)" mask="url(#artMoonCut)"/>
+            <g fill="#ffe6ae">
+              <path d="m416 118 3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4 9-3.4Z" opacity=".95"/>
+              <circle cx="455" cy="172" r="3" opacity=".68"/>
+              <circle cx="370" cy="82" r="2.3" opacity=".55"/>
+              <circle cx="472" cy="280" r="2.2" opacity=".4"/>
+              <circle cx="120" cy="136" r="2.6" opacity=".45"/>
+              <circle cx="64" cy="222" r="1.8" opacity=".35"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="art-copy">
+          <p class="art-kicker"><span></span>YOUR NIGHTTIME COMPANION</p>
+          <h2>把夜晚，<br>还给睡眠。</h2>
+          <p>一个只聊睡眠的 AI 伙伴。<br>不跑题，不评判，陪你慢慢找到自己的入睡节奏。</p>
+        </div>
+
+        <ul class="art-features" aria-label="DeepSleep 的特点">
+          <li>
+            <span class="art-feature-icon" aria-hidden="true"><svg class="icon" width="16" height="16"><use href="#i-message-circle"></use></svg></span>
+            <span><strong>只聊睡眠</strong><small>越界的问题，会被温柔地拒绝</small></span>
+          </li>
+          <li>
+            <span class="art-feature-icon" aria-hidden="true"><svg class="icon" width="16" height="16"><use href="#i-shield-check"></use></svg></span>
+            <span><strong>对话留在本机</strong><small>历史记录只保存在你的浏览器里</small></span>
+          </li>
+          <li>
+            <span class="art-feature-icon" aria-hidden="true"><svg class="icon" width="16" height="16"><use href="#i-sparkles"></use></svg></span>
+            <span><strong>由你的 DeepSeek Key 驱动</strong><small>透明、可控，不需要额外注册账号</small></span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="onboarding-form">
+        <div class="form-top">
+          <span id="onboardingStep" class="step-chip">01 · 连接 API</span>
+          <button id="closeSettingsBtn" class="icon-btn onboarding-close" type="button" aria-label="关闭设置" hidden>
+            <svg class="icon" width="19" height="19"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+
+        <div class="form-body">
+          <h1 id="onboardingTitle">开始你的晚安对话</h1>
+          <p id="onboardingIntro" class="form-intro">填入你的 DeepSeek API Key，连接专属睡眠助手。密钥保存在这个浏览器里，仅用于调用 DeepSeek API。</p>
+
+          <form id="keyForm" novalidate autocomplete="off">
+            <label class="field-label" for="apiKeyInput">DeepSeek API Key</label>
+            <div class="key-field">
+              <svg class="icon key-field-icon" width="17" height="17" aria-hidden="true"><use href="#i-lock"></use></svg>
+              <input id="apiKeyInput" name="apiKey" type="password" placeholder="sk-••••••••••••••••••••" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="keyError">
+              <button id="toggleKeyVisibility" class="key-visibility" type="button" aria-label="显示 API Key" aria-pressed="false">
+                <svg class="icon" width="18" height="18" aria-hidden="true"><use id="keyVisibilityIcon" href="#i-eye"></use></svg>
+              </button>
+            </div>
+            <div class="field-meta">
+              <label class="remember">
+                <input id="rememberKey" type="checkbox" checked>
+                <span>在此浏览器中记住</span>
+              </label>
+              <a class="get-key-link" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">
+                <span>获取 API Key</span><svg class="icon" width="13" height="13" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+            </div>
+            <p id="keyError" class="form-error" role="alert" hidden></p>
+            <button id="connectBtn" class="primary-btn" type="submit">
+              <span id="connectBtnLabel">验证并进入</span>
+              <span class="connect-spinner" aria-hidden="true"></span>
+              <svg class="icon connect-arrow" width="18" height="18" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </button>
+          </form>
+
+          <div class="security-note">
+            <svg class="icon" width="15" height="15" aria-hidden="true"><use href="#i-shield-check"></use></svg>
+            <p><strong>只保存在你的浏览器里。</strong>API Key 不会写入服务器日志或数据库；提问时由本机服务转发给 DeepSeek。</p>
+          </div>
+        </div>
+
+        <div class="form-foot">
+          <span>DeepSleep 提供睡眠科普与生活建议，不能替代医生诊断。</span>
+          <button id="clearKeyBtn" class="text-danger" type="button" hidden>清除已保存的 API Key</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+.npm-cache/
+.env
+*.log
+promo-build/
+
+# Numbered screenshots are produced by tests; curated previews are committed.
+preview/[0-9][0-9]-*.png
