@@ -41,13 +41,13 @@
   const starsContext = starsCanvas.getContext('2d');
 
   const SUBTITLES = [
-    { start: 0.80, end: 5.86, text: '夜深了。身体很累，大脑却还在开会。' },
-    { start: 6.80, end: 9.55, text: '越想睡，越清醒？' },
-    { start: 11.40, end: 16.58, text: '认识 DeepSleep。一个只聊睡眠的 AI 伙伴。' },
-    { start: 18.20, end: 27.80, text: '把入睡困扰说出来。它会给出今晚就能试试的方法，也会用深度思考，拆解更复杂的问题。' },
-    { start: 29.40, end: 37.82, text: '它不跑题。不是睡眠的问题，会被温柔地拒绝。只聊睡眠，才更专注。' },
-    { start: 39.00, end: 46.32, text: '你的 DeepSeek 密钥，只保存在浏览器里。历史记录，也只留在本机。' },
-    { start: 48.00, end: 51.95, text: 'DeepSleep。把夜晚，还给睡眠。现在，开始你的晚安对话。' },
+    { start: 0.50, end: 5.40, text: '夜深了。身体很累，大脑却还在开会。' },
+    { start: 6.50, end: 9.40, text: '越想睡，越清醒？' },
+    { start: 10.50, end: 17.30, text: '认识 DeepSleep。一个只聊睡眠的 AI 伙伴。' },
+    { start: 18.50, end: 27.30, text: '把入睡困扰说出来。它会给出今晚就能试试的方法，也会用深度思考，拆解更复杂的问题。' },
+    { start: 28.50, end: 37.30, text: '它不跑题。不是睡眠的问题，会被温柔地拒绝。只聊睡眠，才更专注。' },
+    { start: 38.50, end: 45.30, text: '你的 DeepSeek 密钥，只保存在浏览器里。历史记录，也只留在本机。' },
+    { start: 46.50, end: 49.95, text: 'DeepSleep。把夜晚，还给睡眠。现在，开始你的晚安对话。' },
   ];
 
   function reveal(element, local, start, options = {}) {
@@ -437,11 +437,12 @@
     finalOrbitA.style.transform = `rotate(${local * 1.4}deg)`;
     finalOrbitB.style.transform = `rotate(${local * -0.85}deg)`;
 
-    reveal(finalTagline, local, 4.08, { duration: 0.72, distance: 18, blur: 6 });
-    reveal(finalWebsite, local, 4.78, { duration: 0.72, distance: 20, blur: 7, fromScale: 0.93 });
-    reveal(finalUrl, local, 5.22, { duration: 0.72, distance: 18, blur: 7, fromScale: 0.95 });
-    reveal(finalSmall, local, 5.72, { duration: 0.65, distance: 12, blur: 5 });
-    reveal(finalGoodnight, local, 6.42, { duration: 0.72, distance: 10, blur: 4 });
+    // The five CTA beats line up with the 120 BPM score at 50.0 / 50.5 / 51.0 / 51.5 / 52.0 s.
+    reveal(finalTagline, local, 4.0, { duration: 0.72, distance: 18, blur: 6 });
+    reveal(finalWebsite, local, 4.5, { duration: 0.72, distance: 20, blur: 7, fromScale: 0.93 });
+    reveal(finalUrl, local, 5.0, { duration: 0.72, distance: 18, blur: 7, fromScale: 0.95 });
+    reveal(finalSmall, local, 5.5, { duration: 0.65, distance: 12, blur: 5 });
+    reveal(finalGoodnight, local, 6.0, { duration: 0.72, distance: 10, blur: 4 });
   }
 
   /* ----------------------------------------------------------------------
@@ -449,13 +450,14 @@
      ---------------------------------------------------------------------- */
 
   const SCENES = [
-    { key: 'night', start: 0.0, end: 6.2, fin: 0.82, fout: 0.52, update: updateNight },
-    { key: 'awake', start: 6.2, end: 10.8, fin: 0.5, fout: 0.48, update: updateAwake },
-    { key: 'meet', start: 10.8, end: 17.6, fin: 0.52, fout: 0.5, update: updateMeet },
-    { key: 'chat', start: 17.6, end: 28.8, fin: 0.52, fout: 0.5, update: updateChat },
-    { key: 'scope', start: 28.8, end: 38.4, fin: 0.52, fout: 0.5, update: updateScope },
-    { key: 'privacy', start: 38.4, end: 47.2, fin: 0.52, fout: 0.5, update: updatePrivacy },
-    { key: 'goodnight', start: 47.2, end: 56.0, fin: 0.74, fout: 0.96, update: updateGoodnight },
+    // 120 BPM / 2 s per bar: every cut lands on a bar line (0, 6, 10, 18, 28, 38, 46, 56 s).
+    { key: 'night', start: 0.0, end: 6.0, fin: 0.82, fout: 0.52, update: updateNight },
+    { key: 'awake', start: 6.0, end: 10.0, fin: 0.5, fout: 0.48, update: updateAwake },
+    { key: 'meet', start: 10.0, end: 18.0, fin: 0.52, fout: 0.5, update: updateMeet },
+    { key: 'chat', start: 18.0, end: 28.0, fin: 0.52, fout: 0.5, update: updateChat },
+    { key: 'scope', start: 28.0, end: 38.0, fin: 0.52, fout: 0.5, update: updateScope },
+    { key: 'privacy', start: 38.0, end: 46.0, fin: 0.52, fout: 0.5, update: updatePrivacy },
+    { key: 'goodnight', start: 46.0, end: 56.0, fin: 0.74, fout: 0.96, update: updateGoodnight },
   ];
   const sceneElements = {
     night: sceneNight,

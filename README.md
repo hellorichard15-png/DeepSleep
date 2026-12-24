@@ -15,9 +15,9 @@
 
 [![DeepSleep 宣传片封面](./promo/DeepSleep-Promo-poster.png)](./promo/DeepSleep-Promo.mp4)
 
-无旁白、保留中文硬字幕，搭配原创宣传片 BGM《Night Bloom》（90 BPM、D 大调 / B 小调、56 秒，全程无人声）。影片包含真实产品界面演示、深度思考、越界拒答和隐私说明；片尾在 GitHub 仓库地址上方标注官网地址。
+无旁白、保留中文硬字幕，搭配 120 BPM 的原创宣传片 BGM《Glass Bloom》——Windows 11 同款清透玻璃质感（空灵 pad、玻璃钟琴、电钢琴与轻电子脉冲），是同风格原创合成，不含微软原曲或采样，全程无人声。28 小节正好 56 秒，7 个场景切点全部踩在小节线上；片尾官网、GitHub 等 5 个 CTA 逐拍揭示。
 
-[♪ 单独下载 BGM《Night Bloom》（M4A）](./promo/DeepSleep-Promo-BGM.m4a)。分镜、字幕与可编辑的动态舞台见 [`promo/script.md`](./promo/script.md)。
+[♪ 单独下载 BGM《Glass Bloom》（M4A）](./promo/DeepSleep-Promo-BGM.m4a)。分镜、字幕、卡点时间轴与可编辑的动态舞台见 [`promo/script.md`](./promo/script.md)。
 
 ## 功能一览
 
@@ -312,7 +312,7 @@ DeepSleep/
 │   └── .assetsignore          # 不上传 _headers 元数据文件
 ├── promo/
 │   ├── DeepSleep-Promo.mp4    # 1080p 宣传片成片（56 秒，无旁白）
-│   ├── DeepSleep-Promo-BGM.m4a  # 原创 BGM《Night Bloom》独立音轨
+│   ├── DeepSleep-Promo-BGM.m4a  # 原创 BGM《Glass Bloom》独立音轨（120 BPM）
 │   ├── DeepSleep-Promo-poster.png
 │   ├── DeepSleep-Promo.srt    # 独立字幕
 │   ├── script.md              # 字幕、分镜和制作说明
